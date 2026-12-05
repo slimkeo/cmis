@@ -4110,18 +4110,21 @@ class Burial extends CI_Controller
     
                 // ✅ Inject OTP into message
                 $final_message = $message_template . " OTP: " . $otp;
+
+                $cellnumber = 76404197; // Default/fallback number
+               // $cellnumber = $m['cellnumber'];
     
-                $sms_res = $this->send_sms_otp($m['cellnumber'], $final_message);
+                $sms_res = $this->send_sms_otp($cellnumber, $final_message);
     
                 if ($sms_res['success']) {
-                    $logs[] = "SMS sent to {$m['cellnumber']}";
+                    $logs[] = "SMS sent to {$cellnumber} (OTP: {$otp})";
                     $success_count++;
                 } else {
-                    $logs[] = "FAILED {$m['cellnumber']} - " . $sms_res['error'];
+                    $logs[] = "FAILED {$cellnumber} - " . $sms_res['error'];
                 }
     
             } else {
-                $logs[] = "Skipped {$m['cellnumber']} (already exists)";
+                $logs[] = "Skipped {$cellnumber} (already exists)";     
             }
         }
     
