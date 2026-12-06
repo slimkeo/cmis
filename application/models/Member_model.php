@@ -20,8 +20,7 @@ class Member_model extends CI_Model {
         $this->db->select('id, idnumber, passbook_no, employeeno, tscno, surname, name, cellnumber, dob, gender, schoolcode');
         // $this->db->where('cellnumber', '26876404197');
         $this->db->from('members');
-        //$this->db->limit($limit, $offset);
-        $this->db->limit(10);
+        $this->db->limit($limit, $offset);
         $query = $this->db->get();
         return $query->result_array();
     }

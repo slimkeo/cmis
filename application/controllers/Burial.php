@@ -4384,7 +4384,7 @@ class Burial extends CI_Controller
                 <button 
                     class="btn btn-xs btn-warning resend-otp" 
                     data-url="' . base_url() . 'index.php?burial/resend_sms_otp/' . $r->cellnumber . '/' . $r->otp . '">
-                    <i class="fa fa-refresh"></i> Resend OTP
+                    <i class="fa fa-refresh"></i> Resend_SMS OTP
                 </button>
                 '
             ];
