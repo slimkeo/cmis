@@ -242,22 +242,4 @@ document.querySelector("form").addEventListener("submit", function(e) {
     }
 });
 </script>
-<script>
-$(document).on('click', '.resend-otp', function (e) {
-    e.preventDefault();
-
-    let url = $(this).data('url');
-
-    $.ajax({
-        url: url,
-        type: 'GET',
-        success: function () {
-            // Do nothing — completely silent
-        },
-        error: function () {
-            // Still silent — or you can show a message
-        }
-    });
-});
-</script>
 
