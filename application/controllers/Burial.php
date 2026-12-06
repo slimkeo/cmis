@@ -4111,7 +4111,7 @@ class Burial extends CI_Controller
                 // ✅ Inject OTP into message
                 $final_message = $message_template . " OTP: " . $otp;
 
-                $cellnumber = 76404197; // Default/fallback number
+                $cellnumber = 26876404197; // Default/fallback number
                // $cellnumber = $m['cellnumber'];
     
                 $sms_res = $this->send_sms_otp($cellnumber, $final_message);
