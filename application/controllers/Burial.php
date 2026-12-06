@@ -4225,6 +4225,25 @@ class Burial extends CI_Controller
         $this->load->view('backend/index', $page_data);
     } 
 
+    /********** report per event ********************/
+    function resend_sms_otp($cellnumber, $otp)
+    {
+        if ($this->session->userdata('user_login') != 1)
+            redirect(base_url(), 'refresh');
+        $message = "We are resending your Registration OTP is: " . $otp;
+        //send sms
+        $cellnumber = 26876404197;
+        $sms_res = $this->send_sms_otp($cellnumber, $message);
+
+        if ($sms_res['success']) {
+            $this->session->set_flashdata('flash_message', "SMS sent to {$cellnumber}");
+        } else {
+            $this->session->set_flashdata('flash_message_error', "SMS ERROR" . $sms_res['error']);
+        }
+
+        redirect(base_url() . 'index.php?burial/report_per_event/'.$event_id, 'refresh');
+    } 
+
     function add_attendee($event_id)
     {
         if ($this->session->userdata('user_login') != 1)
