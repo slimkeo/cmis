@@ -4235,13 +4235,16 @@ class Burial extends CI_Controller
         $cellnumber = 26876404197;
         $sms_res = $this->send_sms_otp($cellnumber, $message);
 
-        if ($sms_res['success']) {
-            $this->session->set_flashdata('flash_message', "SMS sent to {$cellnumber}");
+        if ($sms_res['success']) {  
+            //return json success
+            return $this->output
+                ->set_content_type('application/json')
+                ->set_output(json_encode(['success' => true, 'message' => "SMS sent to {$cellnumber}"]));
         } else {
-            $this->session->set_flashdata('flash_message_error', "SMS ERROR" . $sms_res['error']);
+            return $this->output
+                ->set_content_type('application/json')
+                ->set_output(json_encode(['success' => false, 'message' => "SMS ERROR" . $sms_res['error']]));
         }
-
-        redirect(base_url() . 'index.php?burial/report_per_event/'.$event_id, 'refresh');
     } 
 
     function add_attendee($event_id)
