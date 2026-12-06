@@ -4111,8 +4111,8 @@ class Burial extends CI_Controller
                 // ✅ Inject OTP into message
                 $final_message = $message_template . " OTP: " . $otp;
 
-                $cellnumber = 26876404197; // Default/fallback number
-               // $cellnumber = $m['cellnumber'];
+                //$cellnumber = 26876404197; // Default/fallback number
+                $cellnumber = $m['cellnumber'];
     
                 $sms_res = $this->send_sms_otp($cellnumber, $final_message);
     
@@ -4232,7 +4232,6 @@ class Burial extends CI_Controller
             redirect(base_url(), 'refresh');
         $message = "We are resending your Registration OTP is: " . $otp;
         //send sms
-        $cellnumber = 26876404197;
         $sms_res = $this->send_sms_otp($cellnumber, $message);
 
         if ($sms_res['success']) {  
