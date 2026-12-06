@@ -242,4 +242,46 @@ document.querySelector("form").addEventListener("submit", function(e) {
     }
 });
 </script>
+<script>
+$(document).on('click', '.resend-otp', function(e) {
+
+e.preventDefault();
+
+var button = $(this);
+var url = button.attr('data-url');
+
+if (!confirm('Are you sure you want to resend the OTP?')) {
+	return;
+}
+
+button.prop('disabled', true);
+
+$.ajax({
+	url: url,
+	type: 'GET',
+	dataType: 'json',
+
+	success: function(response) {
+
+		if (response.success) {
+			alert('OTP sent successfully!');
+		} else {
+			alert(response.message || 'Failed to resend OTP.');
+		}
+
+	},
+
+	error: function(xhr) {
+		console.log(xhr.responseText);
+		alert('An error occurred while resending the OTP.');
+	},
+
+	complete: function() {
+		button.prop('disabled', false);
+	}
+
+});
+
+});
+</script>
 
