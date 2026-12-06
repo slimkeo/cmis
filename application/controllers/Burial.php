@@ -4226,7 +4226,7 @@ class Burial extends CI_Controller
     } 
 
     /********** report per event ********************/
-    function resend_sms_otp($cellnumber, $otp)
+    function resend_sms_otp($cellnumber, $otp, $event_id)
     {
         if ($this->session->userdata('user_login') != 1)
             redirect(base_url(), 'refresh');
@@ -4402,7 +4402,7 @@ class Burial extends CI_Controller
                 '
                 <button 
                     class="btn btn-xs btn-warning resend-otp" 
-                    data-url="' . base_url() . 'index.php?burial/resend_sms_otp/' . $r->cellnumber . '/' . $r->otp . '">
+                    data-url="' . base_url() . 'index.php?burial/resend_sms_otp/' . $r->cellnumber . '/' . $r->otp . '/' . $event_id . '">
                     <i class="fa fa-refresh"></i> Resend_SMS OTP
                 </button>
                 '
