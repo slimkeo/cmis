@@ -24,4 +24,30 @@ class Member_model extends CI_Model {
         $query = $this->db->get();
         return $query->result_array();
     }
+
+    public function check_sms_sent($memberid,$smsid)
+    {
+        $this->db->where('memberid', $memberid);
+        $this->db->where('smsid', $smsid);
+        $this->db->from('sms_tracking');
+        $query = $this->db->get();
+        return $query->num_rows() > 0;
+    }
+
+    public function track_sms($memberid, $smsid)
+    {
+        $this->db->insert('sms_tracking', [
+            'memberid'   => (int) $memberid,
+            'smsid'      => (int) $smsid,
+            'createdate' => date('Y-m-d H:i:s'),
+        ]);
+        return $this->db->insert_id();
+    }
+
+    public function count_sms_recipients($smsid)
+    {
+        $this->db->where('smsid', (int) $smsid);
+        return (int) $this->db->count_all_results('sms_tracking');
+    }
+
 }

@@ -1551,48 +1551,69 @@ class Burial extends CI_Controller
      }
      public function send_broadcast()
      {
-         // prevent PHP timeout for this single request (but keep small batch)
          set_time_limit(60);
- 
+
+         if ($this->session->userdata('user_login') != 1) {
+             return $this->output
+                 ->set_content_type('application/json')
+                 ->set_output(json_encode(['success' => false, 'error' => 'Not authenticated', 'processed' => 0, 'logs' => []]));
+         }
+
          $offset = intval($this->input->post('offset'));
          $limit = intval($this->input->post('limit'));
-         $message = $this->input->post('message');
-         //$message = urlencode($message);
- 
+         $sms_id = intval($this->input->post('sms_id'));
+
          if ($limit <= 0) $limit = 100;
- 
-         // fetch batch of members
+
+         $sms = $this->db->get_where('sms', ['id' => $sms_id])->row();
+         if (!$sms) {
+             return $this->output
+                 ->set_content_type('application/json')
+                 ->set_output(json_encode([
+                     'success' => false,
+                     'error' => 'SMS not found',
+                     'processed' => 0,
+                     'logs' => ['SMS record was not found.']
+                 ]));
+         }
+
+         $message = $sms->message;
          $members = $this->Member_model->get_members_batch($offset, $limit);
- 
+
          $logs = [];
          $success_count = 0;
- 
+         $skipped_count = 0;
+
          foreach ($members as $m) {
- 
- 
-                 // APPEND WELCOME MESSAGE
-                 $defaultPart="Valued Member 058-".$m['id'];
-                 $personalised_message=$message;
-                 // send SMS
-                 $sms_ok = $this->broadcast_message($m['cellnumber'], $personalised_message);
- 
-                 if ($sms_ok) {
-                     $logs[] = "SMS sent to {$m['cellnumber']} (message: {$personalised_message})";
-                     $success_count++;
-                 } else {
-                     $logs[] = "SMS FAILED for {$m['cellnumber']} (message: {$personalised_message})";
-                     // you may update attendance row with failed flag if desired
-                 }
+             $phone = isset($m['cellnumber']) ? $m['cellnumber'] : '';
+
+             if ($this->Member_model->check_sms_sent($m['id'], $sms_id)) {
+                 $logs[] = "Skipped {$phone} (already received)";
+                 $skipped_count++;
+                 continue;
+             }
+
+             $sms_ok = $this->broadcast_message($phone, $message);
+
+             if (!empty($sms_ok['success'])) {
+                 $this->Member_model->track_sms($m['id'], $sms_id);
+                 $logs[] = "SMS sent to {$phone}";
+                 $success_count++;
+             } else {
+                 $error = isset($sms_ok['error']) ? $sms_ok['error'] : 'SMS API request failed';
+                 $logs[] = "SMS FAILED for {$phone} - {$error}";
+             }
          }
- 
-         // compute processed count for client progress
+
          $processed = count($members);
- 
+
          return $this->output
              ->set_content_type('application/json')
              ->set_output(json_encode([
+                 'success' => true,
                  'processed' => $processed,
                  'success_count' => $success_count,
+                 'skipped_count' => $skipped_count,
                  'logs' => $logs
              ]));
      }
@@ -2346,6 +2367,114 @@ class Burial extends CI_Controller
         $page_data['page_name']  = 'sms_communique';
         $page_data['page_title'] = "SMS Communique";
         $this->load->view('backend/index', $page_data);
+    }
+
+    /**
+     * Create a new communique, or reuse an existing one when resending.
+     */
+    public function sms_broadcast_init()
+    {
+        if ($this->session->userdata('user_login') != 1) {
+            return $this->output
+                ->set_content_type('application/json')
+                ->set_output(json_encode(['success' => false, 'error' => 'Not authenticated']));
+        }
+
+        $sms_id = intval($this->input->post('sms_id'));
+        $message = trim((string) $this->input->post('message'));
+
+        if ($sms_id > 0) {
+            $sms = $this->db->get_where('sms', ['id' => $sms_id])->row();
+            if (!$sms) {
+                return $this->output
+                    ->set_content_type('application/json')
+                    ->set_output(json_encode(['success' => false, 'error' => 'SMS not found']));
+            }
+            $message = $sms->message;
+        } else {
+            if ($message === '') {
+                return $this->output
+                    ->set_content_type('application/json')
+                    ->set_output(json_encode(['success' => false, 'error' => 'Please enter the SMS message before sending.']));
+            }
+
+            $this->db->insert('sms', [
+                'message'    => $message,
+                'createdate' => date('Y-m-d H:i:s'),
+                'userid'     => $this->session->userdata('user_id'),
+            ]);
+            $sms_id = (int) $this->db->insert_id();
+        }
+
+        return $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode([
+                'success' => true,
+                'sms_id' => (int) $sms_id,
+                'message' => $message,
+                'total' => (int) $this->Member_model->count_all_members(),
+                'already_sent' => $this->Member_model->count_sms_recipients($sms_id),
+            ]));
+    }
+
+    public function get_sms_communiques()
+    {
+        if ($this->session->userdata('user_login') != 1) {
+            return $this->output
+                ->set_content_type('application/json')
+                ->set_output(json_encode(['draw' => 0, 'recordsTotal' => 0, 'recordsFiltered' => 0, 'data' => []]));
+        }
+
+        $draw   = intval($this->input->post('draw'));
+        $start  = intval($this->input->post('start'));
+        $length = intval($this->input->post('length'));
+        $searchPost = $this->input->post('search');
+        $search = (is_array($searchPost) && isset($searchPost['value'])) ? $searchPost['value'] : '';
+
+        $recordsTotal = $this->db->count_all('sms');
+
+        $this->db->from('sms s');
+        $this->db->join('admin a', 'a.id = s.userid', 'left');
+
+        if ($search !== '') {
+            $this->db->group_start();
+            $this->db->like('s.message', $search);
+            $this->db->or_like('a.name', $search);
+            $this->db->group_end();
+        }
+
+        $recordsFiltered = $this->db->count_all_results('', false);
+
+        $this->db->select('s.id, s.message, s.createdate, a.name AS sender');
+        $this->db->order_by('s.id', 'DESC');
+        if ($length > 0) {
+            $this->db->limit($length, $start);
+        }
+        $rows = $this->db->get()->result();
+
+        $data = [];
+        $count = $start + 1;
+        foreach ($rows as $r) {
+            $sent = $this->Member_model->count_sms_recipients($r->id);
+            $sender = ($r->sender !== null && $r->sender !== '') ? $r->sender : 'Unknown';
+            $data[] = [
+                $count++,
+                htmlspecialchars((string) $r->createdate),
+                nl2br(htmlspecialchars((string) $r->message)),
+                htmlspecialchars($sender),
+                $sent,
+                '<button type="button" class="btn btn-xs btn-primary btn-resend-sms" data-id="' . (int) $r->id . '"><i class="fa fa-paper-plane"></i> Resend</button>'
+            ];
+        }
+
+        return $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode([
+                'draw' => $draw,
+                'recordsTotal' => $recordsTotal,
+                'recordsFiltered' => $recordsFiltered,
+                'data' => $data
+            ]));
     }
     /********** MANAGE Claims ********************/
     function claims($param1 = '', $param2 = '', $param3 = '')
