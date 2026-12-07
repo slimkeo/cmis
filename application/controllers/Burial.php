@@ -4388,7 +4388,6 @@ class Burial extends CI_Controller
             $data['cellnumber']  = $this->input->post('cellnumber');
             $data['dob']         = $this->input->post('dob');
             $data['gender']      = $this->input->post('gender');
-            $data['branch']    = $this->input->post('branch');
             $data['schoolcode']  = $this->input->post('schoolcode');
             
             // Format cellnumber: append 268 if not present
