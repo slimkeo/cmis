@@ -4458,7 +4458,7 @@ class Burial extends CI_Controller
                 }               
             }
 
-            redirect(base_url() . 'index.php?burial/report_per_event/'.$event_id, 'refresh');
+          //  redirect(base_url() . 'index.php?burial/report_per_event/'.$event_id, 'refresh');
     }  
 
     public function get_attendance()
