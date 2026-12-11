@@ -4448,7 +4448,6 @@ class Burial extends CI_Controller
         
                     if ($sms_res['success']) {
                         $this->session->set_flashdata('flash_message', "SMS sent to {$data['cellnumber']}");
-                        $success_count++;
                     } else {
                         $this->session->set_flashdata('flash_message_error', "SMS ERROR" . $sms_res['error']);
                     }
@@ -4458,7 +4457,7 @@ class Burial extends CI_Controller
                 }               
             }
 
-          //  redirect(base_url() . 'index.php?burial/report_per_event/'.$event_id, 'refresh');
+            redirect(base_url() . 'index.php?burial/report_per_event/'.$event_id, 'refresh');
     }  
 
     public function get_attendance()
