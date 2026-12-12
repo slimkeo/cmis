@@ -145,30 +145,6 @@
 			<!-- ADMIN MANAGEMENT PANEL -->
 			<?php if ($this->session->userdata('level') == 1 || $this->session->userdata('level') == 2  ) { ?>		
 			<li class="nav-parent <?php
-				if ($page_name == 'momo_agm' ||
-						$page_name == 'detailed_meetings' || $page_name == 'detailed_meetings')
-					echo 'nav-expanded nav-active';
-				?> ">
-					<a href="#">
-						<i class="fa fa-calendar-check-o"></i>
-						<span>Manage Events</span>
-					</a>
-				<ul class="nav nav-children">
-					<li class="<?php if ($page_name == 'detailed_meetings' ) echo 'nav-active'; ?> ">
-						<a href="<?php echo base_url(); ?>index.php?burial/attendance">
-							 <i class="fa fa-user"></i>
-							<span>Manage Attendance</span>
-						</a>
-					</li>
-					<li class="<?php if ($page_name == 'momo_agm' ) echo 'nav-active'; ?> ">
-						<a href="<?php echo base_url(); ?>index.php?burial/pay_with_momo/3">
-							 <i class="fa fa-user"></i>
-							<span><?php echo get_phrase('pay_with_momo'); ?></span>
-						</a>
-					</li>
-				</ul>
-			</li>
-			<li class="nav-parent <?php
 				if ($page_name == 'reports' ||
 						$page_name == 'date_range_reports' || $page_name == 'date_range' || $page_name == 'upload_spreadsheet_process' || $page_name == 'subventions_date_range' || $page_name == 'subventions_report')
 					echo 'nav-expanded nav-active';
